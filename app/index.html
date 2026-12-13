@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OrgConnect - an online portal for publishing information, announcements and resources. Built by BYAKATONDA ISHMAEL (MAY24/BCS/4377U).">
+<meta name="author" content="BYAKATONDA ISHMAEL - MAY24/BCS/4377U">
+<meta name="app-version" content="1.0.0">
+<meta name="app-build" content="2026.12.12-001">
+<meta name="theme-color" content="#0f4c5c">
+<title>OrgConnect Portal - BYAKATONDA ISHMAEL</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f3f6f8; --surface:#fff; --text:#17222b; --muted:#5a6873;
+    --primary:#0f4c5c; --primary-2:#13788f; --accent:#e36414;
+    --danger:#b42318; --ok:#157f3b; --border:#dbe3e8;
+    --shadow:0 4px 16px rgba(15,40,55,.08); --radius:14px;
+  }
+  body.dark{
+    --bg:#0d1519; --surface:#152229; --text:#e4ecef; --muted:#97a9b2;
+    --primary:#5cc8de; --primary-2:#7fd6e8; --accent:#ff8c42;
+    --danger:#f97066; --ok:#4ade80; --border:#24363f; --shadow:0 4px 16px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;transition:background .25s,color .25s}
+  a{color:var(--primary-2)}
+  button,input,select,textarea{font:inherit}
+  h1,h2,h3{line-height:1.25;margin:.2em 0 .5em}
+
+  /* Header & nav */
+  .topbar{background:var(--primary);color:#fff;font-size:.82rem;text-align:center;padding:5px 10px}
+  body.dark .topbar{color:#0d1519}
+  header{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+  .nav{max-width:1120px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 16px;position:relative}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:1.15rem;margin-right:auto}
+  .brand .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0f4c5c,#13788f);display:grid;place-items:center;color:#fff;font-size:.95rem}
+  .brand small{display:block;font-weight:500;font-size:.7rem;color:var(--muted)}
+  .links{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+  .links a{display:block;padding:8px 12px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600;position:relative}
+  .links a:hover{background:var(--bg);color:var(--text)}
+  .links a.active{background:var(--primary);color:#fff}
+  body.dark .links a.active{color:#0d1519}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:.7rem;text-align:center;margin-left:4px;vertical-align:middle}
+  .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 10px;cursor:pointer}
+  #menuBtn{display:none}
+
+  main{max-width:1120px;margin:auto;padding:22px 16px 40px;min-height:70vh}
+  .page{display:none;animation:fade .3s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .muted{color:var(--muted)}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--primary);color:#fff;transition:transform .1s,opacity .2s;text-decoration:none;display:inline-block}
+  body.dark .btn{color:#0d1519}
+  .btn:hover{opacity:.9}.btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--primary-2);border:1px solid var(--border)}
+  .btn.accent{background:var(--accent);color:#fff}
+  .btn.danger{background:var(--danger);color:#fff}
+  .btn.small{padding:6px 10px;font-size:.84rem}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--primary-2);outline-offset:1px}
+  label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .row > *{flex:1 1 160px}
+  .row > .btn{flex:0 0 auto}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:28px 0 12px}
+  .section-head h2{margin:0}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#0f4c5c,#13788f 60%,#1aa3b8);color:#fff;border-radius:20px;padding:36px 28px;position:relative;overflow:hidden}
+  .hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);margin-bottom:.3em}
+  .hero p{max-width:680px;font-size:1.05rem;opacity:.95}
+  .hero::after{content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .author-badge{display:inline-flex;flex-wrap:wrap;gap:6px 14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:12px;margin:10px 0 12px;font-size:.92rem}
+  .hero .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .hero .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+  .stat .num{font-size:1.9rem;font-weight:800;color:var(--primary-2)}
+  .ticker{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;padding:10px 14px;margin-top:16px}
+  .ticker strong{color:var(--accent);white-space:nowrap}
+  .ticker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* Announcements */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.85rem}
+  .chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  body.dark .chip.on{color:#0d1519}
+  .ann{border-left:5px solid var(--primary-2);margin-bottom:12px;cursor:pointer}
+  .ann.pinned{border-left-color:var(--accent)}
+  .ann.unread .ann-title::after{content:"NEW";font-size:.65rem;background:var(--accent);color:#fff;padding:2px 6px;border-radius:6px;margin-left:8px;vertical-align:middle}
+  .ann-title{font-size:1.1rem;font-weight:700;margin:4px 0}
+  .ann-body{white-space:pre-wrap;margin:8px 0 0;display:none}
+  .ann.open .ann-body{display:block}
+  .ann .excerpt{margin:4px 0 0}
+  .ann.open .excerpt{display:none}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px;margin-right:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+  .tag.General{background:#e0f2fe;color:#075985;border-color:#bae6fd}
+  .tag.Event{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}
+  .tag.Urgent{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+  .tag.Opportunity{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .tag.pin{background:#ffedd5;color:#9a3412;border-color:#fed7aa}
+  .meta{font-size:.82rem;color:var(--muted)}
+
+  /* Resources */
+  .res{display:flex;gap:14px;align-items:flex-start}
+  .res .ficon{flex:0 0 46px;height:54px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:.72rem;color:#fff;background:var(--primary-2)}
+  .res .ficon.PDF{background:#c0392b}.res .ficon.DOC{background:#2b579a}.res .ficon.XLS{background:#217346}.res .ficon.TXT{background:#6b7280}.res .ficon.LINK{background:#7c3aed}
+  .res h3{margin:0 0 4px;font-size:1.02rem;word-break:break-word}
+  .res p{margin:0 0 8px;font-size:.92rem}
+
+  /* Info */
+  .faq details{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;background:var(--surface)}
+  .faq summary{cursor:pointer;font-weight:700}
+  .faq details[open] summary{color:var(--primary-2)}
+  .value{border-top:4px solid var(--primary-2)}
+
+  /* Admin */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .table-wrap{overflow-x:auto}
+  .check{display:flex;align-items:center;gap:8px;font-weight:600}
+  .check input{width:18px;height:18px}
+  .empty{text-align:center;padding:26px;color:var(--muted)}
+  .info-table td:first-child{font-weight:700;width:40%;color:var(--muted)}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);background:var(--surface);padding:18px 16px;text-align:center;font-size:.88rem;color:var(--muted)}
+  footer strong{color:var(--text)}
+  .ver-pill{display:inline-block;background:var(--primary);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.78rem}
+  body.dark .ver-pill{color:#0d1519}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:#17222b;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);transition:transform .3s;z-index:99;max-width:90vw}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:900px){ .g3,.g4{grid-template-columns:1fr 1fr} }
+  @media (max-width:760px){
+    #menuBtn{display:inline-block}
+    .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--border);padding:8px 12px;display:none;box-shadow:var(--shadow)}
+    .links.open{display:flex}
+    .links a{padding:12px}
+    .g3,.g2{grid-template-columns:1fr}
+    .hero{padding:26px 18px}
+    .brand small{display:none}
+  }
+  @media (max-width:420px){ .g4{grid-template-columns:1fr 1fr} }
+  @media print{header,footer,.btn,#toast,.topbar{display:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">OrgConnect Portal · Developed by <strong>BYAKATONDA ISHMAEL</strong> · Reg. No. <strong>MAY24/BCS/4377U</strong> · <span id="topVer"></span></div>
+
+<header>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#home" class="brand">
+      <span class="logo">OC</span>
+      <span>OrgConnect<small>Community Organisation Portal</small></span>
+    </a>
+    <ul class="links" id="navLinks">
+      <li><a href="#home" data-page="home">Home</a></li>
+      <li><a href="#announcements" data-page="announcements">Announcements<span class="badge" id="unreadBadge" hidden></span></a></li>
+      <li><a href="#resources" data-page="resources">Resources</a></li>
+      <li><a href="#info" data-page="info">Information</a></li>
+      <li><a href="#admin" data-page="admin">Admin</a></li>
+      <li><a href="#about" data-page="about">About</a></li>
+    </ul>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+    <button type="button" class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+  </nav>
+</header>
+
+<main>
+<!-- ======================= HOME ======================= -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <h1>Welcome to the OrgConnect Portal</h1>
+    <p>The official online portal through which our organisation <strong>publishes information, announcements and resources</strong> to its members and users. Check here for the latest news, download forms and guides, and learn about our services.</p>
+    <div class="author-badge">
+      <span>👤 Developed by <strong>BYAKATONDA ISHMAEL</strong></span>
+      <span>🆔 Reg. No: <strong>MAY24/BCS/4377U</strong></span>
+    </div>
+    <div class="btns">
+      <a class="btn accent" href="#announcements">📢 Latest announcements</a>
+      <a class="btn ghost" href="#resources">📂 Browse resources</a>
+    </div>
+  </div>
+  <div class="ticker" id="ticker"><strong>📌 Pinned:</strong><span id="tickerText">No pinned announcements</span></div>
+
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card stat"><div class="num" id="sAnn">0</div><div class="muted">Announcements</div></div>
+    <div class="card stat"><div class="num" id="sUnread">0</div><div class="muted">Unread by you</div></div>
+    <div class="card stat"><div class="num" id="sRes">0</div><div class="muted">Resources</div></div>
+    <div class="card stat"><div class="num" id="sDl">0</div><div class="muted">Downloads</div></div>
+  </div>
+
+  <div class="section-head"><h2>Latest announcements</h2><a href="#announcements">View all →</a></div>
+  <div id="homeAnn"></div>
+
+  <div class="section-head"><h2>Recently added resources</h2><a href="#resources">View all →</a></div>
+  <div class="grid g3" id="homeRes"></div>
+
+  <div class="section-head"><h2>Quick information</h2><a href="#info">More →</a></div>
+  <div class="grid g3">
+    <a class="card" href="#info" style="text-decoration:none;color:inherit"><h3>🏢 Who we are</h3><p class="muted">Our mission, vision and the services we provide to members.</p></a>
+    <a class="card" href="#info" style="text-decoration:none;color:inherit"><h3>🕘 Office hours</h3><p class="muted">Mon–Fri 8:00am–5:00pm · Sat 9:00am–1:00pm</p></a>
+    <a class="card" href="#info" style="text-decoration:none;color:inherit"><h3>❓ FAQs &amp; contact</h3><p class="muted">Answers to common questions and how to reach us.</p></a>
+  </div>
+</section>
+
+<!-- ======================= ANNOUNCEMENTS ======================= -->
+<section class="page" id="page-announcements">
+  <h1>📢 Announcements</h1>
+  <p class="muted">Official notices published by the organisation. Tap an announcement to read it in full.</p>
+  <div class="card">
+    <div class="row">
+      <div style="flex:3 1 240px"><label for="annSearch">Search</label><input id="annSearch" type="search" placeholder="Search announcements..."></div>
+      <div><label for="annSort">Sort by</label><select id="annSort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+      <button type="button" class="btn ghost" id="markAll">Mark all as read</button>
+    </div>
+    <div class="chips" id="annChips" role="group" aria-label="Filter by category"></div>
+  </div>
+  <div id="annList" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= RESOURCES ======================= -->
+<section class="page" id="page-resources">
+  <h1>📂 Resources</h1>
+  <p class="muted">Forms, policies, guides and reports published for users. Download them for offline use.</p>
+  <div class="card">
+    <div class="row">
+      <div style="flex:3 1 240px"><label for="resSearch">Search</label><input id="resSearch" type="search" placeholder="Search resources..."></div>
+    </div>
+    <div class="chips" id="resChips" role="group" aria-label="Filter by type"></div>
+  </div>
+  <div class="grid g2" id="resList" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= INFORMATION ======================= -->
+<section class="page" id="page-info">
+  <h1>🏢 Organisation information</h1>
+  <div class="card">
+    <h2>Who we are</h2>
+    <p id="infoAbout"></p>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card value"><h3>🎯 Mission</h3><p id="infoMission"></p></div>
+    <div class="card value"><h3>🔭 Vision</h3><p id="infoVision"></p></div>
+    <div class="card value"><h3>🤝 Core values</h3><p>Integrity · Transparency · Inclusion · Service · Accountability</p></div>
+  </div>
+  <div class="section-head"><h2>Our services</h2></div>
+  <div class="grid g3">
+    <div class="card"><h3>📚 Training &amp; skills</h3><p class="muted">Workshops in digital skills, business and leadership for members.</p></div>
+    <div class="card"><h3>💼 Member support</h3><p class="muted">Guidance, referrals and help with applications and registrations.</p></div>
+    <div class="card"><h3>🌱 Community projects</h3><p class="muted">Outreach programmes in health, environment and youth development.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h2>📞 Contact us</h2>
+      <table class="info-table"><tbody>
+        <tr><td>Address</td><td id="infoAddr"></td></tr>
+        <tr><td>Phone</td><td id="infoPhone"></td></tr>
+        <tr><td>Email</td><td id="infoEmail"></td></tr>
+        <tr><td>Office hours</td><td>Mon–Fri 8:00am–5:00pm<br>Sat 9:00am–1:00pm</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card faq">
+      <h2>❓ Frequently asked questions</h2>
+      <details><summary>How do I become a member?</summary><p>Download the Membership Registration Form from Resources, fill it in and return it to the office.</p></details>
+      <details><summary>How will I know about new announcements?</summary><p>New announcements are marked <strong>NEW</strong> and counted on the Announcements menu until you read them.</p></details>
+      <details><summary>Can I use the portal without internet?</summary><p>Yes. Once opened, the portal and resources you download keep working offline.</p></details>
+      <details><summary>Who publishes content on this portal?</summary><p>Only authorised staff, through the Admin panel, can publish or remove announcements and resources.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ADMIN ======================= -->
+<section class="page" id="page-admin">
+  <h1>🔐 Admin: publish content</h1>
+  <div class="card" id="loginBox" style="max-width:460px">
+    <p class="muted">Staff sign-in to publish information, announcements and resources.</p>
+    <form id="loginForm" autocomplete="off">
+      <label for="pin">Admin passcode</label>
+      <input id="pin" type="password" autocomplete="current-password" required placeholder="Enter passcode">
+      <button class="btn" style="margin-top:10px" type="submit">Sign in</button>
+    </form>
+    <p class="meta" style="margin-top:10px">Demo passcode: <code>admin2026</code> (for assessment testing only)</p>
+  </div>
+
+  <div id="adminArea" hidden>
+    <div class="tabs">
+      <button type="button" class="chip on" data-tab="tAnn">📢 Announcements</button>
+      <button type="button" class="chip" data-tab="tRes">📂 Resources</button>
+      <button type="button" class="chip" data-tab="tInfo">🏢 Information</button>
+      <button type="button" class="btn small ghost" id="logoutBtn" style="margin-left:auto">Sign out</button>
+    </div>
+
+    <div class="tab" id="tAnn">
+      <div class="card">
+        <h2 id="annFormTitle">Publish an announcement</h2>
+        <form id="annForm" autocomplete="off">
+          <input type="hidden" id="annId">
+          <div class="row">
+            <div style="flex:3 1 240px"><label for="annTitle">Title</label><input type="text" id="annTitle" required maxlength="120"></div>
+            <div><label for="annCat">Category</label><select id="annCat"><option>General</option><option>Event</option><option>Urgent</option><option>Opportunity</option></select></div>
+          </div>
+          <div style="margin-top:10px"><label for="annBody">Message</label><textarea id="annBody" rows="5" required maxlength="4000"></textarea></div>
+          <div class="row" style="margin-top:10px;align-items:center">
+            <label class="check"><input type="checkbox" id="annPin"> Pin to top of portal</label>
+            <button class="btn ghost" type="button" id="annCancel" hidden>Cancel edit</button>
+            <button class="btn" type="submit" id="annSubmit">Publish</button>
+          </div>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Published announcements</h2>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Actions</th></tr></thead><tbody id="admAnn"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="tab" id="tRes" hidden>
+      <div class="card">
+        <h2>Publish a resource</h2>
+        <form id="resForm" autocomplete="off">
+          <div class="row">
+            <div style="flex:3 1 240px"><label for="resTitle">Title</label><input type="text" id="resTitle" required maxlength="120"></div>
+            <div><label for="resCat">Category</label><select id="resCat"><option>Forms</option><option>Policies</option><option>Guides</option><option>Reports</option></select></div>
+          </div>
+          <div style="margin-top:10px"><label for="resDesc">Short description</label><input type="text" id="resDesc" maxlength="200"></div>
+          <div class="row" style="margin-top:10px">
+            <div><label for="resFile">Upload file (max 1 MB, works offline)</label><input id="resFile" type="file"></div>
+            <div><label for="resLink">…or web link</label><input id="resLink" type="url" placeholder="https://..."></div>
+          </div>
+          <div style="margin-top:10px"><label for="resText">…or type the content (saved as a text document)</label><textarea id="resText" rows="3" maxlength="20000"></textarea></div>
+          <button class="btn" style="margin-top:10px" type="submit">Publish resource</button>
+        </form>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Published resources</h2>
+        <div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Downloads</th><th></th></tr></thead><tbody id="admRes"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="tab" id="tInfo" hidden>
+      <div class="card">
+        <h2>Edit organisation information</h2>
+        <form id="infoForm" autocomplete="off">
+          <label for="fAbout">Who we are</label><textarea id="fAbout" rows="3" required></textarea>
+          <div class="row" style="margin-top:10px">
+            <div><label for="fMission">Mission</label><textarea id="fMission" rows="2" required></textarea></div>
+            <div><label for="fVision">Vision</label><textarea id="fVision" rows="2" required></textarea></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div><label for="fAddr">Address</label><input type="text" id="fAddr" required></div>
+            <div><label for="fPhone">Phone</label><input type="text" id="fPhone" required></div>
+            <div><label for="fEmail">Email</label><input id="fEmail" type="email" required></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" type="submit">Save information</button>
+            <button class="btn danger" type="button" id="resetAll">Reset portal to sample data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="page" id="page-about">
+  <h1>ℹ️ About this application</h1>
+  <div class="grid g2">
+    <div class="card">
+      <h2>Developer</h2>
+      <table class="info-table"><tbody>
+        <tr><td>Name</td><td><strong>BYAKATONDA ISHMAEL</strong></td></tr>
+        <tr><td>Registration No.</td><td><strong>MAY24/BCS/4377U</strong></td></tr>
+        <tr><td>Programme</td><td>Bachelor of Computer Science (BCS)</td></tr>
+        <tr><td>Assessment</td><td>Item Two: Web Application Development</td></tr>
+        <tr><td>Technologies</td><td>HTML5, CSS3, JavaScript (ES6), localStorage, Service Worker, Web App Manifest</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h2>Version &amp; build</h2>
+      <table class="info-table"><tbody>
+        <tr><td>Application</td><td>OrgConnect Portal</td></tr>
+        <tr><td>Version</td><td><span class="ver-pill" id="abVer"></span></td></tr>
+        <tr><td>Build ID</td><td><code id="abBuild"></code></td></tr>
+        <tr><td>Build date</td><td id="abDate"></td></tr>
+        <tr><td>Environment</td><td id="abEnv"></td></tr>
+        <tr><td>Connection</td><td id="abNet"></td></tr>
+        <tr><td>Offline cache</td><td id="abSW"></td></tr>
+      </tbody></table>
+      <p class="meta">After each deployment to AWS, confirm the version and build ID here (or in the footer) match the release you uploaded.</p>
+      <button type="button" class="btn small ghost" id="copyBuild">Copy build info</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Purpose</h2>
+    <p>OrgConnect is an online portal for a small organisation to <strong>publish information, announcements and resources</strong> to its users. Users read announcements (with categories, search and read/unread tracking), download resources, and view organisation information. Authorised staff use the Admin panel to publish, edit and remove content.</p>
+    <h3>Changelog</h3>
+    <ul><li><strong>v1.0.0</strong> (Build 2026.12.12-001): initial release with Announcements, Resources, Information, Admin publishing, dark mode and offline support.</li></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>© <span id="year"></span> <strong>OrgConnect Portal</strong>, developed by <strong>BYAKATONDA ISHMAEL</strong> · Reg. No. <strong>MAY24/BCS/4377U</strong></div>
+  <div style="margin-top:6px"><span class="ver-pill" id="ftVer"></span> Build <code id="ftBuild"></code> · <span id="ftNet"></span></div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================
+   OrgConnect Portal - by BYAKATONDA ISHMAEL (MAY24/BCS/4377U)
+   ========================================================== */
+
+// ---- Version / build identifier: update on every release ----
+const APP = {
+  name: "OrgConnect Portal",
+  version: "1.0.0",
+  build: "2026.12.12-001",
+  buildDate: "12 December 2026",
+  author: "BYAKATONDA ISHMAEL",
+  regNo: "MAY24/BCS/4377U"
+};
+console.log(`%c${APP.name} v${APP.version} (build ${APP.build}) by ${APP.author} - ${APP.regNo}`, "color:#13788f;font-weight:bold");
+
+const ADMIN_PASSCODE = "admin2026"; // demo only: replace with real server-side authentication in production
+
+// ---- Helpers ----
+const store = {
+  get(k, f){ try{ const v = localStorage.getItem("oc_"+k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k, v){ try{ localStorage.setItem("oc_"+k, JSON.stringify(v)); return true; }catch(e){ toast("Storage is full. Try a smaller file."); return false; } }
+};
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const fmtDate = iso => new Date(iso).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),2400); }
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString(); }
+
+// ---- Sample content (first run) ----
+const SAMPLE = {
+  info: {
+    about: "OrgConnect Community Organisation is a small non-profit organisation that supports its members through training, information sharing and community development projects. This portal is our official channel for keeping members informed.",
+    mission: "To empower our members and community through timely information, skills development and accessible resources.",
+    vision: "A well-informed, skilled and connected community.",
+    addr: "Plot 12, Community Road, Kampala, Uganda", phone: "+256 700 000 000", email: "info@orgconnect.example"
+  },
+  ann: [
+    {id:"a1", title:"Annual General Meeting: 20 December 2026", cat:"Event", pinned:true, date:daysAgo(1),
+     body:"All members are invited to the Annual General Meeting on Saturday 20 December 2026 at 10:00am in the main hall.\n\nAgenda:\n1. Chairperson's report\n2. Financial report for 2026\n3. Election of committee members\n4. Plans for 2027\n\nPlease download the AGM agenda from the Resources section."},
+    {id:"a2", title:"Office closed for the festive season", cat:"General", pinned:false, date:daysAgo(2),
+     body:"The office will be closed from 24 December 2026 to 2 January 2027. Urgent enquiries can be sent by email and will be answered when we reopen."},
+    {id:"a3", title:"Free digital skills training: registration open", cat:"Opportunity", pinned:false, date:daysAgo(4),
+     body:"We are offering a free 4-week training in computer basics, internet use and online safety starting January 2027. Spaces are limited to 30 members. Register at the office or download the registration form from Resources."},
+    {id:"a4", title:"Membership renewal deadline", cat:"Urgent", pinned:false, date:daysAgo(6),
+     body:"All members must renew their membership by 31 December 2026 to continue accessing services. Use the Membership Registration Form in Resources."}
+  ],
+  res: [
+    {id:"r1", title:"Membership Registration Form", cat:"Forms", type:"TXT", desc:"Form for new members and renewals.", date:daysAgo(3), dl:0,
+     name:"Membership_Registration_Form.txt",
+     data:"ORGCONNECT COMMUNITY ORGANISATION\nMEMBERSHIP REGISTRATION / RENEWAL FORM\n\nFull name: ______________________\nPhone: __________________________\nEmail: __________________________\nAddress: ________________________\nType: [ ] New member  [ ] Renewal\n\nSignature: ______________  Date: ________\n\nReturn this form to the office."},
+    {id:"r2", title:"AGM 2026 Agenda", cat:"Reports", type:"TXT", desc:"Agenda for the Annual General Meeting.", date:daysAgo(1), dl:0,
+     name:"AGM_2026_Agenda.txt",
+     data:"ANNUAL GENERAL MEETING 2026\nDate: Saturday 20 December 2026, 10:00am\nVenue: Main Hall\n\n1. Opening prayer and welcome\n2. Chairperson's report\n3. Financial report\n4. Election of committee members\n5. Plans for 2027\n6. Any other business\n7. Closing"},
+    {id:"r3", title:"Code of Conduct Policy", cat:"Policies", type:"TXT", desc:"Expected behaviour for members and staff.", date:daysAgo(10), dl:0,
+     name:"Code_of_Conduct.txt",
+     data:"CODE OF CONDUCT\n\n1. Treat all members and staff with respect.\n2. Act honestly and transparently.\n3. Protect the confidentiality of member information.\n4. Avoid conflicts of interest.\n5. Report misconduct to the committee."},
+    {id:"r4", title:"Portal User Guide", cat:"Guides", type:"TXT", desc:"How to use this portal.", date:daysAgo(12), dl:0,
+     name:"Portal_User_Guide.txt",
+     data:"ORGCONNECT PORTAL USER GUIDE\n\n- Home: summary of latest announcements and resources.\n- Announcements: read notices, filter by category, search.\n- Resources: download forms, policies, guides and reports.\n- Information: learn about the organisation and contact us.\n\nThe portal works offline once opened."}
+  ]
+};
+
+let info = store.get("info", SAMPLE.info);
+let anns = store.get("ann", SAMPLE.ann);
+let resources = store.get("res", SAMPLE.res);
+let readIds = store.get("read", []);
+const saveAll = () => store.set("info",info) && store.set("ann",anns) && store.set("res",resources) && store.set("read",readIds);
+
+// ---- Navigation ----
+const PAGES = ["home","announcements","resources","info","admin","about"];
+function route(){
+  let p = location.hash.slice(1) || "home"; if(!PAGES.includes(p)) p="home";
+  $$(".page").forEach(s=>s.classList.toggle("active", s.id==="page-"+p));
+  $$(".links a").forEach(a=>a.classList.toggle("active", a.dataset.page===p));
+  $("#navLinks").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false");
+  const names={home:"Home",announcements:"Announcements",resources:"Resources",info:"Information",admin:"Admin",about:"About"};
+  document.title = `OrgConnect Portal | ${names[p]} - BYAKATONDA ISHMAEL`;
+  window.scrollTo(0,0); renderAll();
+}
+window.addEventListener("hashchange", route);
+$("#menuBtn").addEventListener("click", ()=>{ const o=$("#navLinks").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded",o); });
+
+// ---- Theme ----
+function applyTheme(d){ document.body.classList.toggle("dark",d); $("#themeBtn").textContent = d?"☀️":"🌙"; }
+$("#themeBtn").addEventListener("click", ()=>{ const d=!document.body.classList.contains("dark"); applyTheme(d); store.set("dark",d); });
+applyTheme(store.get("dark", false));
+
+// ==========================================================
+// ANNOUNCEMENTS (users read; admins publish)
+// ==========================================================
+const CATS = ["All","General","Event","Urgent","Opportunity"];
+let annCat = "All";
+$("#annChips").innerHTML = CATS.map(c=>`<button type="button" class="chip ${c==="All"?"on":""}" data-c="${c}">${c}</button>`).join("");
+$$("#annChips .chip").forEach(b=>b.addEventListener("click",()=>{ annCat=b.dataset.c; $$("#annChips .chip").forEach(x=>x.classList.toggle("on",x===b)); renderAnn(); }));
+$("#annSearch").addEventListener("input", renderAnn);
+$("#annSort").addEventListener("change", renderAnn);
+$("#markAll").addEventListener("click", ()=>{ readIds = anns.map(a=>a.id); store.set("read",readIds); renderAll(); toast("All announcements marked as read"); });
+
+const sortedAnns = (order="new") => [...anns].sort((a,b)=> (b.pinned-a.pinned) || (order==="new" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+function annCard(a, compact){
+  const unread = !readIds.includes(a.id);
+  const excerpt = a.body.length>160 ? a.body.slice(0,160).replace(/\s+\S*$/,"")+"…" : a.body;
+  return `<article class="card ann ${a.pinned?"pinned":""} ${unread?"unread":""}" data-id="${a.id}" tabindex="0" ${compact?'data-go="1"':""}>
+    <div>${a.pinned?'<span class="tag pin">📌 Pinned</span>':""}<span class="tag ${esc(a.cat)}">${esc(a.cat)}</span><span class="meta">${fmtDate(a.date)}</span></div>
+    <div class="ann-title">${esc(a.title)}</div>
+    <p class="excerpt muted">${esc(excerpt)}</p>
+    <div class="ann-body">${esc(a.body)}</div>
+  </article>`;
+}
+function bindAnn(container){
+  container.querySelectorAll(".ann").forEach(el=>{
+    const open = ()=>{
+      const id = el.dataset.id;
+      if(!readIds.includes(id)){ readIds.push(id); store.set("read",readIds); el.classList.remove("unread"); updateBadges(); }
+      if(el.dataset.go){ location.hash="announcements"; setTimeout(()=>{ const t=document.querySelector(`#annList .ann[data-id="${id}"]`); if(t){ t.classList.add("open"); t.scrollIntoView({behavior:"smooth",block:"center"}); } },50); }
+      else el.classList.toggle("open");
+    };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter") open(); });
+  });
+}
+function renderAnn(){
+  const q = $("#annSearch").value.toLowerCase();
+  const list = sortedAnns($("#annSort").value).filter(a=>(annCat==="All"||a.cat===annCat) && (a.title+" "+a.body).toLowerCase().includes(q));
+  $("#annList").innerHTML = list.length ? list.map(a=>annCard(a)).join("") : '<div class="card empty">No announcements match your filter.</div>';
+  bindAnn($("#annList"));
+}
+
+// ==========================================================
+// RESOURCES (users download; admins publish)
+// ==========================================================
+const RCATS = ["All","Forms","Policies","Guides","Reports"];
+let resCat = "All";
+$("#resChips").innerHTML = RCATS.map(c=>`<button type="button" class="chip ${c==="All"?"on":""}" data-c="${c}">${c}</button>`).join("");
+$$("#resChips .chip").forEach(b=>b.addEventListener("click",()=>{ resCat=b.dataset.c; $$("#resChips .chip").forEach(x=>x.classList.toggle("on",x===b)); renderRes(); }));
+$("#resSearch").addEventListener("input", renderRes);
+
+function resCard(r){
+  const action = r.type==="LINK" ? "Open link ↗" : "⬇ Download";
+  return `<div class="card res">
+    <div class="ficon ${r.type}">${r.type}</div>
+    <div style="flex:1;min-width:0">
+      <h3>${esc(r.title)}</h3>
+      <p class="muted">${esc(r.desc||"")}</p>
+      <div class="meta" style="margin-bottom:8px"><span class="tag">${esc(r.cat)}</span>${fmtDate(r.date)} · ${r.dl} download${r.dl===1?"":"s"}</div>
+      <button type="button" class="btn small" onclick="getResource('${r.id}')">${action}</button>
+    </div></div>`;
+}
+function renderRes(){
+  const q = $("#resSearch").value.toLowerCase();
+  const list = [...resources].sort((a,b)=>b.date.localeCompare(a.date)).filter(r=>(resCat==="All"||r.cat===resCat) && (r.title+" "+(r.desc||"")).toLowerCase().includes(q));
+  $("#resList").innerHTML = list.length ? list.map(resCard).join("") : '<div class="card empty">No resources match your search.</div>';
+}
+function getResource(id){
+  const r = resources.find(x=>x.id===id); if(!r) return;
+  if(r.type==="LINK"){ window.open(r.url, "_blank", "noopener"); }
+  else {
+    const a = document.createElement("a");
+    if(r.data.startsWith("data:")) a.href = r.data;
+    else a.href = URL.createObjectURL(new Blob([r.data],{type:"text/plain"}));
+    a.download = r.name || (r.title+".txt"); document.body.appendChild(a); a.click(); a.remove();
+    toast("Downloading " + (r.name||r.title));
+  }
+  r.dl++; store.set("res",resources); renderAll();
+}
+
+// ==========================================================
+// INFORMATION
+// ==========================================================
+function renderInfo(){
+  $("#infoAbout").textContent = info.about; $("#infoMission").textContent = info.mission; $("#infoVision").textContent = info.vision;
+  $("#infoAddr").textContent = info.addr; $("#infoPhone").textContent = info.phone;
+  $("#infoEmail").innerHTML = `<a href="mailto:${esc(info.email)}">${esc(info.email)}</a>`;
+}
+
+// ==========================================================
+// ADMIN (publishing)
+// ==========================================================
+let isAdmin = false;
+try{ isAdmin = sessionStorage.getItem("oc_admin")==="1"; }catch(e){}
+function showAdmin(){ $("#loginBox").hidden = isAdmin; $("#adminArea").hidden = !isAdmin; if(isAdmin) renderAdmin(); }
+$("#loginForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if($("#pin").value === ADMIN_PASSCODE){ isAdmin=true; try{sessionStorage.setItem("oc_admin","1");}catch(e){} $("#pin").value=""; showAdmin(); toast("Signed in as admin"); }
+  else toast("Incorrect passcode");
+});
+$("#logoutBtn").addEventListener("click", ()=>{ isAdmin=false; try{sessionStorage.removeItem("oc_admin");}catch(e){} showAdmin(); toast("Signed out"); });
+$$(".tabs .chip").forEach(b=>b.addEventListener("click",()=>{ $$(".tabs .chip").forEach(x=>x.classList.toggle("on",x===b)); $$(".tab").forEach(t=>t.hidden = t.id!==b.dataset.tab); }));
+
+// Announcements: create / edit / pin / delete
+$("#annForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = $("#annId").value;
+  const data = { title:$("#annTitle").value.trim(), cat:$("#annCat").value, body:$("#annBody").value.trim(), pinned:$("#annPin").checked };
+  if(id){ Object.assign(anns.find(a=>a.id===id), data); readIds = readIds.filter(r=>r!==id); toast("Announcement updated"); }
+  else { anns.push({ id:uid(), date:new Date().toISOString(), ...data }); toast("Announcement published"); }
+  store.set("ann",anns); store.set("read",readIds); resetAnnForm(); renderAll();
+});
+function resetAnnForm(){ $("#annForm").reset(); $("#annId").value=""; $("#annSubmit").textContent="Publish"; $("#annFormTitle").textContent="Publish an announcement"; $("#annCancel").hidden=true; }
+$("#annCancel").addEventListener("click", resetAnnForm);
+function editAnn(id){
+  const a = anns.find(x=>x.id===id); if(!a) return;
+  $("#annId").value=a.id; $("#annTitle").value=a.title; $("#annCat").value=a.cat; $("#annBody").value=a.body; $("#annPin").checked=a.pinned;
+  $("#annSubmit").textContent="Save changes"; $("#annFormTitle").textContent="Edit announcement"; $("#annCancel").hidden=false;
+  $("#annForm").scrollIntoView({behavior:"smooth"});
+}
+function togglePin(id){ const a=anns.find(x=>x.id===id); a.pinned=!a.pinned; store.set("ann",anns); renderAll(); toast(a.pinned?"Pinned":"Unpinned"); }
+function delAnn(id){ if(!confirm("Delete this announcement?")) return; anns=anns.filter(a=>a.id!==id); store.set("ann",anns); renderAll(); toast("Announcement deleted"); }
+
+// Resources: create / delete
+$("#resForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const base = { id:uid(), title:$("#resTitle").value.trim(), cat:$("#resCat").value, desc:$("#resDesc").value.trim(), date:new Date().toISOString(), dl:0 };
+  const file = $("#resFile").files[0], link = $("#resLink").value.trim(), text = $("#resText").value.trim();
+  const finish = r => { resources.push(r); if(store.set("res",resources)){ $("#resForm").reset(); renderAll(); toast("Resource published"); } else resources.pop(); };
+  if(file){
+    if(file.size > 1024*1024) return toast("File too large. Maximum is 1 MB.");
+    const ext = (file.name.split(".").pop()||"").toUpperCase();
+    const type = ext==="PDF"?"PDF" : ["DOC","DOCX"].includes(ext)?"DOC" : ["XLS","XLSX","CSV"].includes(ext)?"XLS" : "TXT";
+    const fr = new FileReader(); fr.onload = ()=>finish({...base, type, name:file.name, data:fr.result}); fr.readAsDataURL(file);
+  } else if(link){
+    finish({...base, type:"LINK", url:link});
+  } else if(text){
+    finish({...base, type:"TXT", name:base.title.replace(/[^\w\- ]+/g,"").replace(/\s+/g,"_")+".txt", data:text});
+  } else toast("Add a file, a link or some text content");
+});
+function delRes(id){ if(!confirm("Delete this resource?")) return; resources=resources.filter(r=>r.id!==id); store.set("res",resources); renderAll(); toast("Resource deleted"); }
+
+// Information
+function fillInfoForm(){ $("#fAbout").value=info.about; $("#fMission").value=info.mission; $("#fVision").value=info.vision; $("#fAddr").value=info.addr; $("#fPhone").value=info.phone; $("#fEmail").value=info.email; }
+$("#infoForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  info = { about:$("#fAbout").value.trim(), mission:$("#fMission").value.trim(), vision:$("#fVision").value.trim(), addr:$("#fAddr").value.trim(), phone:$("#fPhone").value.trim(), email:$("#fEmail").value.trim() };
+  store.set("info",info); renderAll(); toast("Organisation information updated");
+});
+$("#resetAll").addEventListener("click", ()=>{
+  if(!confirm("Reset all portal content to the sample data?")) return;
+  info = JSON.parse(JSON.stringify(SAMPLE.info)); anns = JSON.parse(JSON.stringify(SAMPLE.ann)); resources = JSON.parse(JSON.stringify(SAMPLE.res)); readIds=[];
+  saveAll(); fillInfoForm(); renderAll(); toast("Portal reset");
+});
+
+function renderAdmin(){
+  $("#admAnn").innerHTML = anns.length ? sortedAnns().map(a=>`<tr><td>${a.pinned?"📌 ":""}${esc(a.title)}</td><td><span class="tag ${esc(a.cat)}">${esc(a.cat)}</span></td><td class="meta">${fmtDate(a.date)}</td>
+    <td style="white-space:nowrap"><button type="button" class="btn small ghost" onclick="editAnn('${a.id}')">Edit</button> <button type="button" class="btn small ghost" onclick="togglePin('${a.id}')">${a.pinned?"Unpin":"Pin"}</button> <button type="button" class="btn small danger" onclick="delAnn('${a.id}')">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="4" class="empty">Nothing published yet.</td></tr>';
+  $("#admRes").innerHTML = resources.length ? resources.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.cat)}</td><td>${r.type}</td><td>${r.dl}</td>
+    <td><button type="button" class="btn small danger" onclick="delRes('${r.id}')">Delete</button></td></tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No resources yet.</td></tr>';
+  if(!$("#fAbout").value) fillInfoForm();
+}
+
+// ==========================================================
+// HOME, badges, version, status
+// ==========================================================
+function updateBadges(){
+  const unread = anns.filter(a=>!readIds.includes(a.id)).length;
+  const b = $("#unreadBadge"); b.hidden = !unread; b.textContent = unread;
+  $("#sAnn").textContent = anns.length; $("#sUnread").textContent = unread;
+  $("#sRes").textContent = resources.length; $("#sDl").textContent = resources.reduce((s,r)=>s+r.dl,0);
+}
+function renderHome(){
+  const pinned = anns.filter(a=>a.pinned);
+  $("#tickerText").textContent = pinned.length ? pinned.map(a=>a.title).join("  •  ") : "No pinned announcements";
+  $("#homeAnn").innerHTML = anns.length ? sortedAnns().slice(0,3).map(a=>annCard(a,true)).join("") : '<div class="card empty">No announcements yet.</div>';
+  bindAnn($("#homeAnn"));
+  $("#homeRes").innerHTML = [...resources].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(resCard).join("") || '<div class="card empty">No resources yet.</div>';
+}
+function renderAll(){ renderHome(); renderAnn(); renderRes(); renderInfo(); updateBadges(); showAdmin(); }
+
+function netStatus(){ const on=navigator.onLine; const h=`<span class="dot" style="background:${on?"#16a34a":"#dc2626"}"></span>${on?"Online":"Offline"}`; $("#ftNet").innerHTML=h; $("#abNet").innerHTML=h; }
+window.addEventListener("online", ()=>{ netStatus(); toast("Back online"); });
+window.addEventListener("offline", ()=>{ netStatus(); toast("You are offline. The portal still works"); });
+
+function fillVersion(){
+  $("#year").textContent = new Date().getFullYear();
+  $("#topVer").textContent = $("#ftVer").textContent = $("#abVer").textContent = "v"+APP.version;
+  $("#ftBuild").textContent = $("#abBuild").textContent = APP.build;
+  $("#abDate").textContent = APP.buildDate;
+  const p=location.protocol, h=location.hostname;
+  $("#abEnv").textContent = p==="file:" ? "Local file (offline test)" :
+    (h==="localhost"||h==="127.0.0.1"||/^(192\.168|10\.|172\.)/.test(h)) ? "Local server ("+location.host+")" : "Deployed: "+location.host;
+}
+$("#copyBuild").addEventListener("click", ()=>{
+  const t = `${APP.name} v${APP.version} | Build ${APP.build} | ${APP.author} (${APP.regNo}) | ${location.href}`;
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(()=>toast("Build info copied"),()=>prompt("Copy build info:",t));
+  else prompt("Copy build info:", t);
+});
+function setupSW(){
+  if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+    navigator.serviceWorker.register("sw.js").then(()=>$("#abSW").textContent="Active (portal cached for offline use)").catch(()=>$("#abSW").textContent="Not available here (portal still works)");
+  } else $("#abSW").textContent = location.protocol==="file:" ? "Not needed: running from local file" : "Not available on this connection (portal still works)";
+}
+
+fillVersion(); netStatus(); route(); setupSW();
+</script>
+</body>
+</html>

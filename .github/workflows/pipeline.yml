@@ -1,0 +1,215 @@
+# -----------------------------------------------------------------------------
+# OrgConnect Portal CI/CD pipeline
+# Author: BYAKATONDA ISHMAEL - MAY24/BCS/4377U
+#
+#  CI  (every push and every pull request):
+#      1. app-tests        : HTML validation, static tests, browser (E2E) tests
+#      2. terraform-checks : terraform fmt, init, validate for both stacks
+#  CD  (only after a push/merge to main AND both CI jobs passed):
+#      3. deploy           : OIDC login to AWS, terraform plan + apply, upload app to S3
+#      4. verify-deployment: checks the live site shows the new build and runs E2E tests on it
+# If any CI job fails, the deploy and verify jobs are SKIPPED, so a broken
+# change can never reach the live website.
+# -----------------------------------------------------------------------------
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Default: read-only token. Jobs ask for more only when needed.
+permissions:
+  contents: read
+
+# Never run two deployments at the same time
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  TF_VERSION: "^1.10.0"
+
+jobs:
+  # ---------------------------------------------------------------- CI job 1
+  app-tests:
+    name: App - validate and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate HTML
+        run: npm run lint:html
+
+      - name: Run static tests (structure, author details, version consistency)
+        run: npm run test:static
+
+      - name: Run end-to-end browser tests
+        run: npm run test:e2e
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  # ---------------------------------------------------------------- CI job 2
+  terraform-checks:
+    name: Terraform - format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Check formatting (terraform fmt)
+        run: terraform fmt -check -recursive -diff terraform/
+
+      - name: Validate bootstrap stack
+        working-directory: terraform/bootstrap
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Validate website stack
+        working-directory: terraform/website
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  # ---------------------------------------------------------------- CD job 3
+  deploy:
+    name: Deploy to AWS
+    needs: [app-tests, terraform-checks]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.tf_out.outputs.website_url }}
+    permissions:
+      contents: read
+      id-token: write # required to request the OIDC token from GitHub
+    outputs:
+      website_url: ${{ steps.tf_out.outputs.website_url }}
+    defaults:
+      run:
+        working-directory: terraform/website
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC, no access keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: github-${{ github.run_id }}
+
+      - name: Show the AWS identity being used
+        run: aws sts get-caller-identity
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform init (remote S3 state)
+        run: terraform init -input=false
+
+      - name: Terraform plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Terraform apply
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Read Terraform outputs
+        id: tf_out
+        run: |
+          echo "bucket=$(terraform output -raw bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "website_url=$(terraform output -raw website_url)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload application to S3
+        working-directory: .
+        run: |
+          aws s3 sync app/ "s3://${{ steps.tf_out.outputs.bucket }}" --delete \
+            --cache-control "no-cache, max-age=0"
+
+      - name: Deployment summary
+        working-directory: .
+        run: |
+          {
+            echo "## Deployment complete"
+            echo ""
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Website | ${{ steps.tf_out.outputs.website_url }} |"
+            echo "| Version | $(jq -r .version app/version.json) |"
+            echo "| Build ID | $(jq -r .build app/version.json) |"
+            echo "| Commit | ${{ github.sha }} |"
+            echo "| Deployed by | ${{ github.actor }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------------------------------------------------------- CD job 4
+  verify-deployment:
+    name: Verify live website
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ needs.deploy.outputs.website_url }}
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Smoke test - site is reachable and shows the new build ID
+        run: |
+          EXPECTED=$(jq -r .build app/version.json)
+          for i in 1 2 3 4 5 6; do
+            STATUS=$(curl -s -o page.html -w "%{http_code}" "$BASE_URL/")
+            LIVE=$(grep -o 'name="app-build" content="[^"]*"' page.html | cut -d'"' -f4 || true)
+            echo "Attempt $i: HTTP $STATUS, live build '$LIVE', expected '$EXPECTED'"
+            if [ "$STATUS" = "200" ] && [ "$LIVE" = "$EXPECTED" ]; then
+              echo "Live site is serving build $LIVE" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Deployed site is not serving build $EXPECTED"
+          exit 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests against the live site
+        run: npm run test:e2e

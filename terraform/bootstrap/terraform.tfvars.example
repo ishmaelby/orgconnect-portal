@@ -1,0 +1,6 @@
+# Copy this file to terraform.tfvars and change the values.
+# terraform.tfvars is ignored by Git.
+aws_region        = "eu-north-1"
+github_repository = "YOUR-GITHUB-USERNAME/orgconnect-portal"
+state_bucket_name = "orgconnect-tfstate-byakatonda-4377u"
+site_bucket_name  = "orgconnect-portal-byakatonda-4377u"

@@ -1,0 +1,13 @@
+{
+  "name": "OrgConnect Portal (BYAKATONDA ISHMAEL)",
+  "short_name": "OrgConnect",
+  "description": "Organisation portal for information, announcements and resources. By BYAKATONDA ISHMAEL, MAY24/BCS/4377U.",
+  "version": "1.0.0",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#0f4c5c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
