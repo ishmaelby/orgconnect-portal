@@ -1,6 +1,6 @@
 /* OrgConnect Portal service worker - BYAKATONDA ISHMAEL (MAY24/BCS/4377U)
    Change CACHE_VERSION on every release so devices pick up the new build. */
-const CACHE_VERSION = "orgconnect-v1.0.0-2026.12.12-001";
+const CACHE_VERSION = "orgconnect-v1.1.0-2026.12.20-002";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./version.json"];
 
 self.addEventListener("install", e => {

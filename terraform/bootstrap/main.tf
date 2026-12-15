@@ -107,8 +107,8 @@ data "aws_iam_policy_document" "github_trust" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repository}:ref:refs/heads/${var.deploy_branch}",
-        "repo:${var.github_repository}:environment:production",
+        "repo:ishmaelby@282567632/orgconnect-portal@1494955386:ref:refs/heads/${var.deploy_branch}",
+        "repo:ishmaelby@282567632/orgconnect-portal@1494955386:environment:production",
       ]
     }
   }
